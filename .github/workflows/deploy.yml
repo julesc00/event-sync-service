@@ -11,6 +11,14 @@ on:
           - dev
           - qa
           - prod
+      terraform_action:
+        description: Terraform operation to run
+        required: true
+        type: choice
+        default: plan
+        options:
+          - plan
+          - apply
       source_ref:
         description: Branch, tag, or commit to deploy (defaults to the selected workflow ref)
         required: false
@@ -78,7 +86,7 @@ jobs:
           done
 
   deploy:
-    name: Deploy ${{ inputs.environment }}
+    name: Terraform ${{ inputs.terraform_action }} (${{ inputs.environment }})
     needs: validate
     runs-on: ubuntu-latest
     environment:
@@ -87,8 +95,6 @@ jobs:
       AWS_REGION: ${{ vars.AWS_REGION }}
       TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
       TF_IN_AUTOMATION: "true"
-    outputs:
-      application_url: ${{ steps.outputs.outputs.application_url }}
     steps:
       - name: Check out selected source
         uses: actions/checkout@v4
@@ -122,15 +128,18 @@ jobs:
       # ECR must exist before the first image can be pushed. This targeted apply is
       # only a bootstrap step; the full apply below remains the source of truth.
       - name: Ensure container repositories exist
+        if: inputs.terraform_action == 'apply'
         working-directory: infrastructure/environments/${{ inputs.environment }}
         run: |
           terraform apply -auto-approve \
+            -var="aws_region=${AWS_REGION}" \
             -target=aws_ecr_repository.backend \
             -target=aws_ecr_repository.frontend \
             -target=aws_ecr_lifecycle_policy.backend \
             -target=aws_ecr_lifecycle_policy.frontend
 
       - name: Read repository URLs
+        if: inputs.terraform_action == 'apply'
         id: repositories
         working-directory: infrastructure/environments/${{ inputs.environment }}
         shell: bash
@@ -139,9 +148,11 @@ jobs:
           echo "frontend=$(terraform output -raw frontend_repository_url)" >> "$GITHUB_OUTPUT"
 
       - name: Sign in to Amazon ECR
+        if: inputs.terraform_action == 'apply'
         uses: aws-actions/amazon-ecr-login@v2
 
       - name: Build and push backend image
+        if: inputs.terraform_action == 'apply'
         env:
           IMAGE: ${{ steps.repositories.outputs.backend }}:${{ steps.metadata.outputs.image_tag }}
           REPOSITORY: ${{ steps.repositories.outputs.backend }}
@@ -158,6 +169,7 @@ jobs:
           fi
 
       - name: Build and push frontend image
+        if: inputs.terraform_action == 'apply'
         env:
           IMAGE: ${{ steps.repositories.outputs.frontend }}:${{ steps.metadata.outputs.image_tag }}
           REPOSITORY: ${{ steps.repositories.outputs.frontend }}
@@ -182,16 +194,44 @@ jobs:
             -var="image_tag=${{ steps.metadata.outputs.image_tag }}" \
             -out=tfplan
 
+      - name: Render Terraform plan
+        working-directory: infrastructure/environments/${{ inputs.environment }}
+        run: terraform show -no-color tfplan > plan.txt
+
+      - name: Upload Terraform plan
+        uses: actions/upload-artifact@v4
+        with:
+          name: terraform-plan-${{ inputs.environment }}-${{ steps.metadata.outputs.image_tag }}
+          path: infrastructure/environments/${{ inputs.environment }}/plan.txt
+          retention-days: 7
+
       - name: Apply deployment
+        if: inputs.terraform_action == 'apply'
         working-directory: infrastructure/environments/${{ inputs.environment }}
         run: terraform apply -auto-approve tfplan
 
       - name: Capture deployment URL
+        if: inputs.terraform_action == 'apply'
         id: outputs
         working-directory: infrastructure/environments/${{ inputs.environment }}
         run: echo "application_url=$(terraform output -raw application_url)" >> "$GITHUB_OUTPUT"
 
+      - name: Terraform plan summary
+        if: inputs.terraform_action == 'plan'
+        run: |
+          {
+            echo "### Terraform plan complete"
+            echo ""
+            echo "- Environment: \`${{ inputs.environment }}\`"
+            echo "- Source: \`${{ inputs.source_ref || github.ref }}\`"
+            echo "- Commit: \`${{ steps.metadata.outputs.image_tag }}\`"
+            echo "- Artifact: \`terraform-plan-${{ inputs.environment }}-${{ steps.metadata.outputs.image_tag }}\`"
+            echo ""
+            echo "No AWS resources or container images were changed."
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Deployment summary
+        if: inputs.terraform_action == 'apply'
         run: |
           {
             echo "### Deployment complete"

@@ -205,13 +205,16 @@ at runtime.
 Open **Actions → Deploy → Run workflow**, then select:
 
 - `environment`: `dev`, `qa`, or `prod`
+- `terraform_action`: `plan` for a read-only preview or `apply` to deploy
 - `source_ref`: an optional feature branch, tag, or commit SHA
 
 If `source_ref` is blank, the workflow deploys the ref chosen in GitHub's
-**Run workflow** dialog. It tests both applications, validates Terraform,
-bootstraps the environment ECR repositories when necessary, builds immutable
-commit-SHA images, plans/applies the selected environment, and reports the ALB
-URL. Deployments to the same environment are serialized.
+**Run workflow** dialog. Both operations test the applications and validate
+Terraform. A `plan` run makes no changes and uploads a human-readable plan
+artifact retained for seven days. An `apply` run bootstraps the environment ECR
+repositories when necessary, builds immutable commit-SHA images, applies the
+reviewed plan, and reports the ALB URL. Operations targeting the same environment
+are serialized.
 
 To inspect or apply an environment locally:
 
