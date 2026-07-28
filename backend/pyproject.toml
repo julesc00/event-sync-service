@@ -28,6 +28,11 @@ dev = [
     "flake8==6.1.0",
 ]
 
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["app", "app.*"]
+exclude = ["data", "data.*", "tests", "tests.*"]
+
 [tool.black]
 line-length = 100
 target-version = ['py312']
