@@ -69,7 +69,7 @@ PYTHONPATH=. python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 
 The app will:
 1. Create SQLite database
-2. Ingest CRM and calendar events from `../data/`
+2. Ingest CRM and calendar events from `data/`
 3. Reconcile into unified meeting list
 4. Serve API at `http://localhost:8000`
 
@@ -424,6 +424,9 @@ flake8 app/ tests/
 │   │   │   ├── pagination.py     # Cursor pagination
 │   │   │   └── cache.py          # Caching utilities
 │   │   └── main.py               # FastAPI app
+│   ├── data/
+│   │   ├── crm_events.json
+│   │   └── calendar_events.json
 │   ├── tests/
 │   │   ├── test_ingest.py
 │   │   ├── test_reconcile.py
@@ -436,9 +439,6 @@ flake8 app/ tests/
 │   ├── hooks/
 │   │   └── useEvents.ts          # Data fetching hook
 │   └── components/               # Reusable components
-├── data/
-│   ├── crm_events.json
-│   └── calendar_events.json
 └── README.md
 ```
 
