@@ -8,6 +8,18 @@ A full-stack application for ingesting, reconciling, and serving a unified view 
 
 **Solution**: This service ingests data from both sources, reconciles duplicate meetings, detects conflicts, and serves a clean, paginated API for frontend consumption.
 
+## UI Showcase
+
+The frontend provides a unified meetings view with source provenance and visible conflict details:
+
+![Reconciled meetings with source provenance and conflict detection](docs/img/Screenshot_2026-07-28_10-00-08.png)
+
+*Reconciled meetings with CRM and Calendar source badges, plus detected conflicts.*
+
+![Paginated meetings list](docs/img/Screenshot_2026-07-28_10-00-26.png)
+
+*Additional meetings from the paginated list, including the Load More control.*
+
 ## Architecture
 
 ### Backend (FastAPI + SQLAlchemy + SQLite)
