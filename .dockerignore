@@ -1,0 +1,50 @@
+# Version control and editor metadata
+.git/
+.github/
+.idea/
+.vscode/
+.DS_Store
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python caches, environments, and local data
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/.coverage
+**/htmlcov/
+**/venv/
+**/.venv/
+**/*.egg-info/
+**/*.db
+**/*.sqlite
+**/*.sqlite3
+
+# Node.js and Next.js build artifacts
+**/node_modules/
+**/.next/
+**/out/
+**/npm-debug.log*
+**/*.tsbuildinfo
+
+# Terraform local state and downloaded providers
+**/.terraform/
+**/*.tfstate
+**/*.tfstate.*
+**/*.tfplan
+**/crash.log
+
+# Documentation and development-only files
+docs/
+**/tests/
+LICENSE
+REFERENCE.md
+IMPLEMENTATION_SUMMARY.md
+problem_statement.md

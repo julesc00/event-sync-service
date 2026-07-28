@@ -1,0 +1,9 @@
+venv/
+__pycache__/
+*.py[cod]
+*.db
+*.sqlite*
+.pytest_cache/
+.mypy_cache/
+tests/
+event_sync_service.egg-info/
