@@ -21,6 +21,7 @@ provider "aws" {
   default_tags {
     tags = {
       Application = var.project_name
+      Service     = var.service_name
       Environment = var.environment
       ManagedBy   = "Terraform"
     }

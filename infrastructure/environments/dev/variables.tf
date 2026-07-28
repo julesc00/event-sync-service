@@ -8,6 +8,11 @@ variable "project_name" {
   default = "event-sync"
 }
 
+variable "service_name" {
+  type    = string
+  default = "event-sync-service"
+}
+
 variable "environment" {
   type    = string
   default = "dev"

@@ -4,6 +4,12 @@ variable "project_name" {
   default     = "event-sync"
 }
 
+variable "service_name" {
+  description = "Service identifier applied to AWS resources as the Service tag."
+  type        = string
+  default     = "event-sync-service"
+}
+
 variable "environment" {
   description = "Deployment environment name."
   type        = string

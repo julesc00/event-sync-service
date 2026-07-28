@@ -139,6 +139,26 @@ uses one task per service, and disables ECS Container Insights to keep demo
 monitoring costs down. Its NAT gateway remains enabled so tasks stay in private
 subnets.
 
+### Application IAM roles
+
+The shared service-stack Terraform creates two IAM roles per environment:
+
+- **ECS execution role** (`event-sync-<environment>-ecs-execution`): trusted by
+  `ecs-tasks.amazonaws.com` and attached to
+  `AmazonECSTaskExecutionRolePolicy`. ECS uses it to authenticate to ECR, pull
+  the backend/frontend images, and send container logs to CloudWatch.
+- **ECS task role** (`event-sync-<environment>-ecs-task`): also trusted by
+  `ecs-tasks.amazonaws.com`, but deliberately has no permission policy. The
+  application does not currently call AWS APIs, so granting permissions would
+  violate least privilege. Add narrowly scoped policies to this role if the
+  application later accesses services such as S3, Secrets Manager, or SQS.
+
+Both role ARNs are available through the `ecs_execution_role_arn` and
+`ecs_task_role_arn` Terraform outputs. These application roles are different
+from the GitHub OIDC deployment role described below: GitHub assumes the
+deployment role to run Terraform, while ECS tasks assume the application roles
+at runtime.
+
 > The backend intentionally remains at one task because SQLite supports only one
 > application writer in this architecture. Migrate to RDS PostgreSQL (and add an
 > async PostgreSQL driver/migrations) before increasing its desired count. EFS

@@ -41,6 +41,7 @@ module "service_stack" {
   source = "../../modules/service-stack"
 
   project_name       = var.project_name
+  service_name       = var.service_name
   environment        = var.environment
   aws_region         = var.aws_region
   vpc_cidr           = "10.20.0.0/16"

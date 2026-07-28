@@ -7,6 +7,7 @@ locals {
   azs  = slice(data.aws_availability_zones.available.names, 0, var.availability_zone_count)
   tags = merge(var.tags, {
     Application = var.project_name
+    Service     = var.service_name
     Environment = var.environment
     ManagedBy   = "Terraform"
   })

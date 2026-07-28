@@ -1,4 +1,5 @@
 aws_region      = "us-east-1"
 project_name    = "event-sync"
+service_name    = "event-sync-service"
 # Recommended for production. The ACM certificate must be in aws_region.
 certificate_arn = "arn:aws:acm:us-east-1:123456789012:certificate/example"
