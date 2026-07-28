@@ -19,11 +19,6 @@ on:
         options:
           - plan
           - apply
-      source_ref:
-        description: Branch, tag, or commit to deploy (defaults to the selected workflow ref)
-        required: false
-        type: string
-
 permissions:
   contents: read
   id-token: write
@@ -39,8 +34,6 @@ jobs:
     steps:
       - name: Check out selected source
         uses: actions/checkout@v4
-        with:
-          ref: ${{ inputs.source_ref || github.ref }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -98,8 +91,6 @@ jobs:
     steps:
       - name: Check out selected source
         uses: actions/checkout@v4
-        with:
-          ref: ${{ inputs.source_ref || github.ref }}
 
       - name: Resolve immutable image tag
         id: metadata
@@ -223,7 +214,7 @@ jobs:
             echo "### Terraform plan complete"
             echo ""
             echo "- Environment: \`${{ inputs.environment }}\`"
-            echo "- Source: \`${{ inputs.source_ref || github.ref }}\`"
+            echo "- Source: \`${{ github.ref }}\`"
             echo "- Commit: \`${{ steps.metadata.outputs.image_tag }}\`"
             echo "- Artifact: \`terraform-plan-${{ inputs.environment }}-${{ steps.metadata.outputs.image_tag }}\`"
             echo ""
@@ -237,7 +228,7 @@ jobs:
             echo "### Deployment complete"
             echo ""
             echo "- Environment: \`${{ inputs.environment }}\`"
-            echo "- Source: \`${{ inputs.source_ref || github.ref }}\`"
+            echo "- Source: \`${{ github.ref }}\`"
             echo "- Commit: \`${{ steps.metadata.outputs.image_tag }}\`"
             echo "- URL: ${{ steps.outputs.outputs.application_url }}"
           } >> "$GITHUB_STEP_SUMMARY"
